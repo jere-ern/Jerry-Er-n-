@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python on your own</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#14222e;--soft:#526574;--line:#d5dee6;--blue:#1f5f99;--gold:#ffcf3f;--code:#0f1d2b;--codeink:#e8f0f7;--good:#17693f;--bad:#a92f2f;--tint:#e8f1f9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d151d;--card:#15212c;--ink:#e6edf3;--soft:#9db0bf;--line:#2a3a48;--blue:#7ab8f0;--code:#081018;--good:#6fd49c;--bad:#ff9a92;--tint:#1b2d3e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#173a5c;color:#fff;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:1.25rem;flex:1;font-family:ui-monospace,Consolas,monospace}
+progress{width:150px;accent-color:var(--gold)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;max-width:1150px;margin:0 auto;padding:20px 16px}
+nav{align-self:start;position:sticky;top:10px;max-height:96vh;overflow:auto;font-size:.92rem}
+nav h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:16px 0 4px}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:5px}
+nav a.on{background:var(--tint);color:var(--blue);font-weight:700}
+nav a.done::after{content:" ✓";color:var(--good);font-weight:700}
+#menu{display:none}
+main{min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+main>h2{font-size:1.8rem;line-height:1.25;margin:0 0 4px}
+.meta{color:var(--soft);margin:0 0 16px}
+h3{margin:0 0 8px;font-size:1.1rem;color:var(--blue)}
+h4{margin:14px 0 4px}
+p{margin:.5em 0;max-width:68ch}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--tint);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre,textarea,.out{font:14px/1.55 ui-monospace,Consolas,monospace}
+pre{background:var(--code);color:var(--codeink);padding:12px;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0}
+textarea{width:100%;background:var(--code);color:var(--codeink);border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical;tab-size:4;white-space:pre;overflow-wrap:normal}
+textarea.words{background:var(--card);color:var(--ink);white-space:pre-wrap;font-family:inherit}
+.out{background:var(--tint);border-left:4px solid var(--blue);padding:10px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+button{font:600 .92rem inherit;font-family:inherit;border:1px solid var(--blue);background:transparent;color:var(--blue);border-radius:6px;padding:7px 13px;cursor:pointer;margin:4px 6px 4px 0}
+button.main{background:var(--gold);border-color:var(--gold);color:#14222e}
+button.opt{display:block;width:100%;text-align:left;color:var(--ink);border-color:var(--line);font-weight:400}
+button.right{border:2px solid var(--good);color:var(--good)}
+button.wrong{border:2px solid var(--bad);color:var(--bad)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:7px 8px;vertical-align:top}
+.scroll{overflow-x:auto}
+a{color:var(--blue)}
+@media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}#menu{display:inline-block;background:var(--gold);color:#14222e;border:0}nav{display:none;position:static;max-height:none}nav.open{display:block}}
+</style>
+</head>
+<body>
+<header>
+<button id="menu">Lessons</button>
+<h1>&gt;&gt;&gt; Python on your own</h1>
+<span id="count"></span><progress id="bar" max="1" value="0" aria-label="Course progress"></progress>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"><noscript>Please turn on JavaScript to use this course.</noscript></main></div>
+<script>
+const R = String.raw;
+const MODULES = ["Get ready","First steps","Decisions","Repetition","Collections","Functions","Errors and debugging","Files and modules","Objects","Working alone"];
+const L = [];
+
+L.push({m:0,t:"Set up and run your first program",book:"Chapter 1",
+goal:"Explain what a program is, install Python and run one line of code.",
+explain:R`<p>A <b>program</b> is a list of instructions, like a recipe. The computer follows it exactly, in order, and never guesses what you meant.</p>
+<p><b>Python</b> is a language for writing those instructions. It is free and reads a lot like English. The program that reads your Python and carries it out is called the <b>interpreter</b>.</p>
+<h4>Put Python on your device</h4>
+<ul><li><b>Windows or Mac:</b> download Python 3 from <b>python.org/downloads</b>. On Windows, tick <b>Add python.exe to PATH</b> if the installer offers it. The editor <b>IDLE</b> comes with it, and <b>Thonny</b> (thonny.org) is another friendly choice.</li>
+<li><b>Linux:</b> Python 3 is usually installed already. Type <code>python3 --version</code> in a terminal.</li>
+<li><b>Android phone:</b> an app such as <b>Pydroid 3</b> runs Python.</li></ul>
+<p>To run a program on a computer, save it as <code>hello.py</code> and type <code>python hello.py</code> (or <code>python3 hello.py</code>) in a terminal opened in that folder. You can also practise with the <b>Run</b> button on this page.</p>`,
+code:R`print("Hello, world!")
+print("I am learning Python.")`,
+lines:["<code>print</code> shows something on the screen. The quotes mark <b>text</b>, and the brackets hold what you give to <code>print</code>.","Python runs the top line first, then this one."],
+pred:{code:R`print("One")
+print("Two")`,opts:["One Two","One, then Two on a new line","Two, then One"],a:1,why:"Each print starts a new line, and lines run from top to bottom."},
+change:"Make it greet you by name, then add a third line about what you want to build.",
+breakit:"Delete the last quote mark on line 1 and run it. Read the last line of the message, find the line number, then repair it.",
+task:"Print a small picture (a house, a face or a rocket) using at least five print lines.",
+starter:R`# Draw with print()
+`,
+hints:["Which command puts one row of text on the screen?","Each row of your picture is one print with text inside quotes.","Draw the picture on paper. Then write one print for each row, top row first.",R`A tree:
+print("  *")
+print(" ***")
+print("*****")
+print("  |")`],
+sol:R`print("   /\\")
+print("  /  \\")
+print(" /____\\")
+print(" |    |")
+print(" |_[]_|")`,
+fresh:"Print your initials as big letters made of # signs.",
+quiz:[["What does the interpreter do?",["Designs websites","Reads your code and carries it out","Fixes every mistake for you"],1,"It runs your instructions. When it cannot, it tells you why."],["Which line is correct?",["print(Hello)",'print("Hello")','Print("Hello")'],1,"Text needs quotes, and Python cares about capital letters."]],
+own:"In your own words, what is a program?"});
+
+L.push({m:1,t:"Printing and comments",book:"Chapter 2",
+goal:"Control what appears on screen and leave notes in your code.",
+explain:R`<p>Text in quotes is called a <b>string</b>. Single and double quotes both work, as long as the opening and closing marks match.</p>
+<p>A <b>comment</b> starts with <code>#</code>. Python ignores it. It is a sticky note for humans.</p>
+<p><code>print</code> can show several things separated by commas, and does sums written without quotes. Inside a string, <code>\n</code> means "new line".</p>`,
+code:R`# My first report
+print("Apples:", 3 + 4)
+print('She said "hello".')
+print("Top\nBottom")
+print("3 + 4")`,
+lines:["A comment. Nothing happens.","Shows the text, a space, then the result 7.","Single quotes outside let you use double quotes inside.","<code>\\n</code> splits the text over two lines.","In quotes, so it is text and no adding happens."],
+pred:{code:R`print("5 + 5 =", 5 + 5)`,opts:["10 = 10","5 + 5 = 10","5 + 5 = 5 + 5"],a:1,why:"The first part is text. The second part is a sum."},
+change:"Change the sum to a multiplication with <code>*</code> and change the label to match.",
+breakit:"Write <code>Print</code> with a capital P. What is the name of the error?",
+task:"Print a shop receipt with three items and prices, and let Python work out the total.",
+starter:R`# Shop receipt
+print("Bread:", 4500)
+`,
+hints:["Who should do the adding, you or Python?","Write the sum outside the quotes.","One print per item, then a last print with a label and the three numbers added.",R`print("Total:", 100 + 250)`],
+sol:R`# Shop receipt
+print("Bread:", 4500)
+print("Milk:", 3000)
+print("Sugar:", 5200)
+print("Total:", 4500 + 3000 + 5200)`,
+fresh:"Print how many seconds are in one day, using multiplication.",
+quiz:[["What does Python do with a comment?",["Prints it","Ignores it","Saves it to a file"],1,"Comments are only for readers."],["What prints: print(\"2 * 3\")",["6","2 * 3","23"],1,"Quotes make it text."]],
+own:"Why would you write a comment if the computer ignores it?"});
+
+L.push({m:1,t:"Variables and types",book:"Chapter 2",
+goal:"Store information under a name and know what kind of information it is.",
+explain:R`<p>A <b>variable</b> is a labelled box. <code>score = 10</code> means "put 10 in the box called score". The <code>=</code> sign assigns. It does not ask whether two things are equal.</p>
+<p>Every value has a <b>type</b>:</p>
+<ul><li><code>str</code>: text, like <code>"Amina"</code></li><li><code>int</code>: whole number, like <code>12</code></li><li><code>float</code>: decimal number, like <code>2.5</code></li><li><code>bool</code>: <code>True</code> or <code>False</code></li></ul>
+<p>Names may use letters, digits and underscores, but cannot start with a digit or contain spaces. Choose names that say what is inside.</p>
+<p>Useful maths: <code>+ - * /</code>, <code>**</code> (power), <code>//</code> (whole division), <code>%</code> (remainder).</p>`,
+code:R`player = "Amina"
+score = 10
+score = score + 5
+price = 2.5
+print(player, score, price)
+print(type(score), type(price))
+print(17 // 5, 17 % 5)`,
+lines:["A string in a box named <code>player</code>.","A whole number.","Take the old score, add 5, store it back.","A decimal number.","Shows the contents, not the names.","<code>type()</code> tells you the kind of value.","17 holds three fives, with 2 left over."],
+pred:{code:R`x = 4
+y = x
+x = 9
+print(y)`,opts:["4","9","x"],a:0,why:"y received the value 4. Changing x later does not change y."},
+change:"Add a variable <code>lives</code>, then take one life away and print it.",
+breakit:"Print a name you never created, such as <code>print(coins)</code>.",
+task:"A boda rider charges 1500 to start and 800 per kilometre. Store both, store a distance of 6, and print the fare.",
+starter:R`base = 1500
+`,
+hints:["What pieces of information does the fare depend on?","You need three variables and one calculation.","Multiply distance by the rate, add the base, store it in fare, print fare.",R`tickets = 3
+cost = tickets * 5000
+print(cost)`],
+sol:R`base = 1500
+per_km = 800
+distance = 6
+fare = base + distance * per_km
+print("Fare:", fare)`,
+fresh:"Given 200 minutes, print it as hours and minutes using // and %.",
+quiz:[["What is the type of \"42\"?",["int","str","float"],1,"The quotes make it text."],["What is 7 % 2?",["3","3.5","1"],2,"% gives the remainder."]],
+own:"Explain a variable to a ten-year-old."});
+
+L.push({m:1,t:"Input, conversion and f-strings",book:"Chapters 2 and 7",project:"Greeting program",
+goal:"Ask the user a question and use the answer.",
+explain:R`<p><code>input()</code> shows a question, waits, and gives back what was typed. It always gives back a <b>string</b>, even if the user types a number.</p>
+<p>Convert with <code>int()</code> or <code>float()</code> before doing maths.</p>
+<p>An <b>f-string</b> is a string with an <code>f</code> in front. Anything inside <code>{ }</code> is replaced by its value.</p>
+<p>Strings also have <b>methods</b>, actions you call with a dot: <code>.upper()</code>, <code>.lower()</code>, <code>.title()</code>, <code>.strip()</code> (removes spaces at both ends).</p>`,
+code:R`name = input("Your name? ").strip().title()
+age = int(input("Your age? "))
+print(f"Hello, {name}!")
+print(f"Next year you will be {age + 1}.")`,
+stdin:["  amina ","12"],
+lines:["Ask, tidy the spaces, capitalise, and store.","Ask, then turn the text into a whole number.","The value of <code>name</code> goes where <code>{name}</code> is.","You can calculate inside the braces."],
+pred:{code:R`a = "3"
+b = "4"
+print(a + b)`,opts:["7","34","An error"],a:1,why:"Adding two strings joins them together."},
+change:"Ask for a favourite food and mention it in the greeting.",
+breakit:"Run it and type <code>twelve</code> for the age. Which error appears?",
+task:"Ask for two numbers and print their sum and their product in full sentences.",
+starter:R`first = input("First number: ")
+`,stdinSol:["6","7"],
+hints:["What type does input() give you?","Convert both answers before the maths.","Ask, convert, ask, convert, then print two f-strings.",R`width = float(input("Width: "))
+print(f"Double is {width * 2}")`],
+sol:R`first = float(input("First number: "))
+second = float(input("Second number: "))
+print(f"The sum is {first + second}.")
+print(f"The product is {first * second}.")`,
+fresh:"Ask for a price and a quantity, then print the total.",
+quiz:[["input() always returns a...",["number","string","True or False"],1,"Convert it if you need a number."],["Which prints the value of x?",['print("{x}")','print(f"{x}")','print(f"x")'],1,"You need both the f and the braces."]],
+own:"Why does \"3\" + \"4\" give 34?"});
+
+L.push({m:2,t:"Making decisions with if",book:"Chapter 5",
+goal:"Make a program choose between paths.",
+explain:R`<p>Think of a road that splits. <code>if</code> checks a condition that is either True or False.</p>
+<p>Comparisons: <code>==</code> equal, <code>!=</code> not equal, <code>&gt; &lt; &gt;= &lt;=</code>.</p>
+<p>The line ends with a colon, and the lines that belong to it are <b>indented</b> by four spaces. Indentation is how Python knows what is inside.</p>
+<p><code>elif</code> means "otherwise, check this". <code>else</code> means "if nothing above was true". Only the first true branch runs.</p>`,
+code:R`mark = 72
+if mark >= 80:
+    print("Excellent")
+elif mark >= 50:
+    print("Pass")
+else:
+    print("Try again")
+print("Done")`,
+lines:["The value being tested.","72 is not at least 80, so skip.","Skipped.","72 is at least 50, so this branch is chosen.","Runs.","Only reached when everything above is False.","Skipped here.","Not indented, so it always runs."],
+pred:{code:R`n = 10
+if n > 5:
+    print("A")
+elif n > 8:
+    print("B")`,opts:["A","B","A and B"],a:0,why:"The first true branch wins and the rest are skipped."},
+change:"Add a Very good grade for marks from 65. Think about where it must go.",
+breakit:"Remove the four spaces before one print. Read the error name.",
+task:"Ask for a temperature. Print Hot above 30, Warm from 20 to 30, and Cold below 20.",
+starter:R`temp = float(input("Temperature: "))
+`,stdinSol:["25"],
+hints:["How many different answers are there?","Three answers need if, elif and else.","Test the hottest case first, then the middle one, and let else catch the rest.",R`if speed > 80:
+    print("Fast")
+elif speed > 30:
+    print("Normal")
+else:
+    print("Slow")`],
+sol:R`temp = float(input("Temperature: "))
+if temp > 30:
+    print("Hot")
+elif temp >= 20:
+    print("Warm")
+else:
+    print("Cold")`,
+fresh:"Ask for a number and say if it is even or odd.",
+quiz:[["Which asks whether x equals 3?",["x = 3","x == 3","x => 3"],1,"One = stores, two == compares."],["How many branches of one if/elif/else run?",["All true ones","Exactly one","None"],1,"With an else, exactly one branch runs."]],
+own:"What is the difference between = and == ?"});
+
+L.push({m:2,t:"Combining conditions",book:"Chapter 5",project:"Quiz game",
+goal:"Join conditions with and, or, not, and keep score.",
+explain:R`<p><code>and</code> is True only if both sides are. <code>or</code> is True if at least one side is. <code>not</code> flips True and False.</p>
+<p>Write each side in full: <code>x == 1 or x == 2</code>. The shortcut <code>x == 1 or 2</code> is always treated as true.</p>
+<p><code>score += 1</code> is short for <code>score = score + 1</code>.</p>`,
+code:R`score = 0
+answer = input("Capital of Uganda? ").strip().lower()
+if answer == "kampala":
+    print("Correct!")
+    score += 1
+else:
+    print("It is Kampala.")
+
+age = 15
+has_ticket = True
+if age >= 13 and has_ticket:
+    print("Enter")
+print("Score:", score)`,
+stdin:["Kampala"],
+lines:["Start the score at zero.","Lower-case the answer so KAMPALA also counts.","Compare.","Feedback.","Add a point.","Otherwise,","show the right answer.","","A number.","A boolean.","Both must be true.","Runs when they are.","Report."],
+pred:{code:R`print(True and False, True or False, not True)`,opts:["False True False","True True False","False False True"],a:0,why:"and needs both, or needs one, not reverses."},
+change:"Add two more questions of your own.",
+breakit:"Remove the colon after the if condition.",
+task:"Build a three-question quiz that ends by printing the score and a message that depends on it.",
+starter:R`score = 0
+`,stdinSol:["kampala","12","blue"],
+hints:["What must the program remember between questions?","One score variable and an if for each question.","Set score to 0. For each question ask, compare, add 1. At the end use if/elif/else on score.",R`if input("2+2? ") == "4":
+    score += 1`],
+sol:R`score = 0
+if input("Capital of Uganda? ").lower() == "kampala":
+    score += 1
+if input("3 * 4? ") == "12":
+    score += 1
+if input("Colour of a clear sky? ").lower() == "blue":
+    score += 1
+print(f"You scored {score}/3")
+if score == 3:
+    print("Perfect!")
+elif score >= 2:
+    print("Well done")
+else:
+    print("Keep practising")`,
+fresh:"Write a login check that needs both the right name and the right password.",
+mission:"Make a \"Which game should you play?\" adviser. It asks at least three questions and gives at least four different results.",
+quiz:[["When is A or B False?",["When both are False","When one is False","Never"],0,"or needs just one True."],["score = 2, then score += 3. score is",["3","5","23"],1,"+= adds to what is there."]],
+own:"Give a real-life rule that uses \"and\", and one that uses \"or\"."});
+
+L.push({m:3,t:"for loops and range",book:"Chapter 4",
+goal:"Repeat work a set number of times.",
+explain:R`<p>A <b>loop</b> repeats a block, like doing ten push-ups without writing the instruction ten times.</p>
+<p><code>for</code> takes items one at a time. <code>range(5)</code> gives 0, 1, 2, 3, 4. <code>range(1, 6)</code> gives 1 to 5: the end number is not included. A third number sets the step.</p>`,
+code:R`for n in range(1, 6):
+    print(n, "squared is", n ** 2)
+
+total = 0
+for n in range(1, 101):
+    total += n
+print(total)`,
+lines:["n becomes 1, 2, 3, 4, 5 in turn.","Runs once for each n.","","A running total starts at zero.","Visit 1 to 100.","Add each one.","Not indented, so it prints once, at the end."],
+pred:{code:R`for i in range(2, 11, 4):
+    print(i, end=" ")`,opts:["2 6 10","2 4 6 8 10","4 8"],a:0,why:"Start at 2, step by 4, stop before 11."},
+change:"Print the 7 times table up to 7 x 12.",
+breakit:"Indent the last print(total). What changes? This is a logic error: no message appears.",
+task:"Print a triangle of stars with 6 rows: one star, then two, and so on.",
+starter:R`# Hint: "*" * 3 gives ***
+`,
+hints:["What changes from one row to the next?","The number of stars follows the row number.","Loop from 1 to 6 and print a star repeated that many times.",R`for n in range(3):
+    print("=" * 10)`],
+sol:R`for row in range(1, 7):
+    print("*" * row)`,
+fresh:"Count down from 10 to 1, then print Lift off.",
+quiz:[["range(3) gives",["1, 2, 3","0, 1, 2","0, 1, 2, 3"],1,"It starts at 0 and stops before 3."],["Which lines repeat?",["The indented ones","All lines below","Only the next word"],0,"Indentation marks the loop body."]],
+own:"Why is a loop better than copying a line 100 times?"});
+
+L.push({m:3,t:"while loops and break",book:"Chapter 7",project:"Guess the number",
+goal:"Repeat until something happens.",
+explain:R`<p><code>while</code> repeats as long as its condition stays True. Use it when you do not know how many rounds you need.</p>
+<p>Something inside the loop must eventually change the condition, or it runs forever. In a terminal, <code>Ctrl+C</code> stops it.</p>
+<p><code>break</code> leaves the loop now. <code>continue</code> jumps to the next round. <code>import random</code> gives you chance.</p>`,
+code:R`import random
+
+secret = random.randint(1, 20)
+tries = 0
+while True:
+    guess = int(input("Guess 1-20: "))
+    tries += 1
+    if guess < secret:
+        print("Too low")
+    elif guess > secret:
+        print("Too high")
+    else:
+        print(f"Got it in {tries} tries!")
+        break`,
+stdin:["10","15","5","1","20","2","3","4","6","7","8","9","11","12","13","14","16","17","18","19"],
+lines:["Borrow Python's random toolbox.","","Pick a hidden number.","Count the guesses.","Loop until break.","Ask.","Count.","","","","","","Correct,","so leave the loop."],
+pred:{code:R`n = 3
+while n > 0:
+    print(n, end=" ")
+    n -= 1`,opts:["3 2 1","3 2 1 0","It never stops"],a:0,why:"When n reaches 0 the condition is False."},
+change:"Give the player only five tries.",
+breakit:"In the Predict program, delete <code>n -= 1</code>. This page stops runaway loops for you. Read what it says.",
+task:"Keep asking for numbers until the user types done. Then print the total.",
+starter:R`total = 0
+`,stdinSol:["5","10","done"],
+hints:["Do you know how many numbers there will be?","Use while True and break.","Ask for text. If it is done, break. Otherwise convert and add. Print after the loop.",R`while True:
+    word = input("> ")
+    if word == "quit":
+        break
+    print(word)`],
+sol:R`total = 0
+while True:
+    text = input("Number or done: ")
+    if text == "done":
+        break
+    total += float(text)
+print("Total:", total)`,
+fresh:"Keep asking for a password until it is correct, allowing three tries.",
+mission:"Make Rock, Paper, Scissors against the computer. First to three wins.",
+quiz:[["What does break do?",["Ends the whole program","Leaves the loop","Skips one line"],1,"Code after the loop still runs."],["When do you choose while over for?",["When the number of rounds is unknown","When counting to 10","Never"],0,"for suits known sequences."]],
+own:"What makes a loop run forever?"});
+
+L.push({m:4,t:"Lists",book:"Chapters 3 and 4",
+goal:"Keep many values in order and change them.",
+explain:R`<p>A <b>list</b> is a numbered row of boxes, written in square brackets. Numbering, called the <b>index</b>, starts at <b>0</b>. <code>-1</code> means the last item.</p>
+<p>Common actions: <code>.append(x)</code>, <code>.insert(i, x)</code>, <code>.remove(x)</code>, <code>.pop()</code>, <code>.sort()</code>, and <code>len()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code>. <code>in</code> checks membership.</p>`,
+code:R`fruits = ["mango", "banana", "pawpaw"]
+print(fruits[0], fruits[-1])
+fruits.append("jackfruit")
+fruits.remove("banana")
+for fruit in fruits:
+    print("-", fruit.title())
+print(len(fruits), "mango" in fruits)`,
+lines:["Three strings in order.","First and last.","Add to the end.","Remove by value.","Visit each item.","Print it neatly.","Count, and check."],
+pred:{code:R`nums = [5, 2, 8]
+nums.sort()
+print(nums[1])`,opts:["2","5","8"],a:1,why:"Sorted it is [2, 5, 8], and index 1 is the second item."},
+change:"Ask the user for a fruit and add it to the list.",
+breakit:"Print <code>fruits[10]</code>.",
+task:"Given marks [67, 80, 45, 92, 58], print the highest, the lowest, the average and how many passed (50 or more).",
+starter:R`marks = [67, 80, 45, 92, 58]
+`,
+hints:["Which of these can Python do with one function?","max, min, sum and len do most of it. Counting passes needs a loop.","Average is sum divided by len. Start passed at 0, loop, and add 1 when a mark is 50 or more.",R`big = 0
+for n in [1, 9, 12]:
+    if n > 5:
+        big += 1`],
+sol:R`marks = [67, 80, 45, 92, 58]
+passed = 0
+for mark in marks:
+    if mark >= 50:
+        passed += 1
+print("Highest:", max(marks))
+print("Lowest:", min(marks))
+print("Average:", sum(marks) / len(marks))
+print("Passed:", passed)`,
+fresh:"Ask for five names, then print them in alphabetical order.",
+quiz:[["The first item of a list is at index",["0","1","-1"],0,"Counting starts at zero."],["Which adds to the end?",["add()","append()","push()"],1,"Lists use append."]],
+own:"When would you use a list instead of separate variables?"});
+
+L.push({m:4,t:"Slices, tuples and sets",book:"Chapter 4",
+goal:"Take parts of a list and pick the right collection.",
+explain:R`<p>A <b>slice</b> <code>items[1:3]</code> takes positions 1 and 2. Leave a side empty to go to the end. Slices work on strings too.</p>
+<p>A <b>tuple</b> <code>(3, 4)</code> is a list you cannot change, good for fixed things like a position.</p>
+<p>A <b>set</b> <code>{1, 2, 3}</code> keeps only unique values and has no positions.</p>
+<p>A <b>list comprehension</b> builds a list in one line: <code>[n * 2 for n in range(5)]</code>.</p>`,
+code:R`days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+print(days[1:3])
+print(days[:2], days[-2:])
+print("Python"[::-1])
+position = (10, 20)
+x, y = position
+print(x + y)
+votes = ["red", "blue", "red", "red"]
+print(sorted(set(votes)), votes.count("red"))
+print([n * n for n in range(5)])`,
+lines:["A list.","Index 1 up to, not including, 3.","First two and last two.","A step of -1 reverses.","A tuple.","Unpack into two names.","30","A list with repeats.","The unique values, and a count.","Squares of 0 to 4."],
+pred:{code:R`word = "Kampala"
+print(word[0:4])`,opts:["Kamp","Kampa","amp"],a:0,why:"Positions 0, 1, 2 and 3."},
+change:"Make a comprehension that keeps only even numbers: add <code>if n % 2 == 0</code>.",
+breakit:"Try <code>position[0] = 5</code>.",
+task:"Ask for a word and say whether it is a palindrome (reads the same backwards).",
+starter:R`word = input("Word: ")
+`,stdinSol:["Level"],
+hints:["What would the word look like reversed?","A slice with step -1 reverses a string.","Lower-case the word, reverse it, compare the two.",R`code = "abc"
+print(code[::-1] == "cba")`],
+sol:R`word = input("Word: ").lower()
+if word == word[::-1]:
+    print("Palindrome")
+else:
+    print("Not a palindrome")`,
+fresh:"Count how many different letters are in a sentence.",
+quiz:[["Which cannot be changed after creation?",["list","tuple","set"],1,"Tuples are fixed."],["set([1,1,2]) has how many items?",["3","2","1"],1,"Duplicates disappear."]],
+own:"Choose between list, tuple and set for a school register, and say why."});
+
+L.push({m:4,t:"Dictionaries",book:"Chapter 6",project:"To-do list",
+goal:"Look things up by name instead of position.",
+explain:R`<p>A <b>dictionary</b> pairs a <b>key</b> with a <b>value</b>, like a phone book pairs a name with a number.</p>
+<p>Read with <code>d[key]</code>. <code>d.get(key, default)</code> avoids an error when the key is missing. Loop over pairs with <code>.items()</code>.</p>
+<p>Lists and dictionaries can hold each other, which lets you describe almost anything.</p>`,
+code:R`ages = {"Amina": 12, "Okello": 14}
+ages["Sara"] = 11
+ages["Amina"] += 1
+for name, age in ages.items():
+    print(f"{name} is {age}")
+print(ages.get("Tom", "unknown"))
+
+tasks = [{"title": "Read", "done": False}]
+tasks[0]["done"] = True
+print(tasks)`,
+lines:["Two pairs.","Add a pair.","Update a value.","Get each key and value.","Show them.","No Tom, so use the default.","","A list of dictionaries.","First task, its done value.","Show it."],
+pred:{code:R`d = {"a": 1, "b": 2}
+d["a"] = 5
+print(len(d), d["a"])`,opts:["3 5","2 5","2 1"],a:1,why:"Keys are unique, so the value is replaced."},
+change:"Add a new person from input().",
+breakit:"Print <code>ages[\"Tom\"]</code> and read the KeyError.",
+task:"Count how many times each word appears in: the cat saw the dog and the bird",
+starter:R`text = "the cat saw the dog and the bird"
+`,
+hints:["What should be the key, and what the value?","The word is the key and its count is the value. .split() makes a list of words.","Start with an empty dictionary. For each word set counts[word] to the old count (or 0) plus 1.",R`seen = {}
+for letter in "aab":
+    seen[letter] = seen.get(letter, 0) + 1`],
+sol:R`text = "the cat saw the dog and the bird"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+for word, n in counts.items():
+    print(word, n)`,
+fresh:"Make a price list, ask for an item and print its price or \"not sold here\".",
+mission:"Build a to-do list with a menu: add, show, mark done, delete, quit.",
+quiz:[["A dictionary finds values by",["position","key","size"],1,"Keys are the labels."],["d.get(\"x\", 0) when x is missing returns",["an error","0","x"],1,"The default is returned."]],
+own:"Describe a student using a dictionary. Which keys would you choose?"});
+
+L.push({m:5,t:"Functions and return",book:"Chapter 8",
+goal:"Package steps under a name and reuse them.",
+explain:R`<p>A <b>function</b> is a machine you build once: put something in, get something out. <code>def</code> creates it. Calling it by name with brackets runs it.</p>
+<p><b>Parameters</b> are the names in the definition. <b>Arguments</b> are the values you pass in.</p>
+<p><code>return</code> hands a result back to the caller. <code>print</code> only shows it on screen.</p>`,
+code:R`def area(width, height):
+    """Return the area of a rectangle."""
+    return width * height
+
+room = area(4, 5)
+print(room)
+print(area(2, 3) + area(1, 1))`,
+lines:["Define a function with two parameters.","A docstring explains it.","Send the answer back.","","Nothing ran until this call.","20","Results can be used in sums."],
+pred:{code:R`def double(n):
+    print(n * 2)
+
+result = double(4)
+print(result)`,opts:["8 then 8","8 then None","Only 8"],a:1,why:"The function prints but returns nothing, so result is None."},
+change:"Write <code>perimeter(width, height)</code> and call it.",
+breakit:"Call <code>area(4)</code> with one argument.",
+task:"Write is_even(n) that returns True or False, and use it to print the even numbers from 1 to 20.",
+starter:R`def is_even(n):
+    pass
+
+`,
+hints:["What should the function give back?","It returns the result of a comparison with %.","Return n % 2 == 0. Loop from 1 to 20 and print n when the function says True.",R`def is_big(n):
+    return n > 100`],
+sol:R`def is_even(n):
+    return n % 2 == 0
+
+for n in range(1, 21):
+    if is_even(n):
+        print(n)`,
+fresh:"Write to_fahrenheit(c) and print a small conversion table.",
+quiz:[["When does a function's code run?",["When defined","When called","At the end"],1,"def only creates it."],["What does return do?",["Prints","Gives a value back and leaves the function","Restarts"],1,"Nothing after it runs."]],
+own:"Explain the difference between print and return."});
+
+L.push({m:5,t:"Scope, defaults and keyword arguments",book:"Chapter 8",project:"Calculator",
+goal:"Know where a variable exists and make flexible functions.",
+explain:R`<p>A variable made inside a function is <b>local</b>. It disappears when the function ends. Pass values in and return results out instead of relying on outside variables.</p>
+<p>A <b>default</b> is used when no argument is given. A <b>keyword argument</b> names the parameter. <code>*numbers</code> collects any number of arguments into a tuple.</p>`,
+code:R`def greet(name, word="Hello"):
+    message = f"{word}, {name}"
+    return message
+
+print(greet("Amina"))
+print(greet("Okello", word="Hi"))
+
+def total(*numbers):
+    return sum(numbers)
+
+print(total(1, 2, 3))`,
+lines:["word has a default.","message is local.","Return it.","","Uses the default.","Overrides it by name.","","Takes any amount.","Add them.","","6"],
+pred:{code:R`x = 1
+def change():
+    x = 50
+
+change()
+print(x)`,opts:["1","50","Error"],a:0,why:"The x inside the function is a different, local variable."},
+change:"Add a punctuation parameter with a default of \"!\".",
+breakit:"Print <code>message</code> outside the function.",
+task:"Write calculate(a, op, b) for + - * / that refuses to divide by zero.",
+starter:R`def calculate(a, op, b):
+    pass
+
+`,
+hints:["What should happen for each operator?","An if/elif chain, returning from each branch.","Check op four ways. In the division branch, check b == 0 first and return a message.",R`def pick(k):
+    if k == "a":
+        return 1
+    elif k == "b":
+        return 2
+    return 0`],
+sol:R`def calculate(a, op, b):
+    if op == "+":
+        return a + b
+    elif op == "-":
+        return a - b
+    elif op == "*":
+        return a * b
+    elif op == "/":
+        if b == 0:
+            return "Cannot divide by zero"
+        return a / b
+    return "Unknown operator"
+
+print(calculate(8, "/", 2))
+print(calculate(8, "/", 0))`,
+fresh:"Write average(*marks) that returns 0 when given nothing.",
+mission:"Build a calculator that keeps asking until the user quits, with one function per operation.",
+quiz:[["A variable created inside a function is",["global","local","permanent"],1,"It only exists during the call."],["In def f(a, b=2), calling f(1) gives b =",["1","2","error"],1,"The default applies."]],
+own:"Why is it helpful that variables inside functions stay local?"});
+
+L.push({m:6,t:"Reading errors and debugging",book:"Appendix C and throughout",
+goal:"Find and fix a bug by yourself.",
+explain:R`<p>An error message is a clue, not a punishment. It is called a <b>traceback</b>. Read it from the <b>bottom</b>: the last line names the error, and the lines above show where it happened.</p>
+<ul><li><b>Syntax error:</b> Python cannot understand the code.</li><li><b>Runtime error:</b> it starts, then crashes.</li><li><b>Logic error:</b> it runs but gives a wrong answer. No message at all.</li></ul>
+<p>Method: 1. Say what you expected. 2. Say what happened. 3. Print values along the way. 4. Change one thing. 5. Run again.</p>`,
+code:R`def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+        print("debug:", n, total)
+    return total / len(nums)
+
+print(average([10, 20, 30]))`,
+lines:["A function to check.","Start at zero.","Each number.","Add it.","Spy on the values while it runs.","Divide after the loop.","","Should be 20.0."],
+pred:{code:R`items = [1, 2, 3]
+print(items[3])`,opts:["3","IndexError","None"],a:1,why:"Valid positions are 0, 1 and 2."},
+change:"Call average with an empty list. Which error is it? Make the function return 0 in that case.",
+breakit:"Move <code>return</code> inside the loop. The answer becomes wrong without any message.",
+task:"Fix this program. It has three bugs. It should print Total: 60.",
+starter:R`prices = [10, 20, 30]
+total = 0
+for price in prices
+    total = price
+print("Total: " + total)
+`,
+hints:["Run it. What does the last line say first?","Look at the loop line, then at how the total grows, then at the type being joined.","Add the missing colon, add to the total instead of replacing it, and print with a comma or f-string.",R`n = 5
+print(f"n is {n}")`],
+sol:R`prices = [10, 20, 30]
+total = 0
+for price in prices:
+    total += price
+print(f"Total: {total}")`,
+fresh:"Write a program with one deliberate logic bug, leave it a day, then find it using only prints.",
+quiz:[["Which line of a traceback names the error?",["The first","The last","The middle"],1,"Start at the bottom."],["A program that runs but answers wrongly has a",["syntax error","logic error","no error"],1,"Only testing finds these."]],
+own:"What are the steps you take when something breaks?"});
+
+L.push({m:6,t:"Handling errors with try and except",book:"Chapter 10",project:"Fix a broken program",
+goal:"Stop bad input from crashing your program.",
+explain:R`<p><code>try</code> means "attempt this". <code>except</code> says what to do if a particular error happens. <code>else</code> runs when nothing went wrong, and <code>finally</code> runs either way.</p>
+<p>Name the error you expect, such as <code>ValueError</code>. A bare <code>except:</code> hides real bugs from you.</p>
+<p>You can also <code>raise</code> your own error when a value makes no sense.</p>`,
+code:R`def ask_number(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Please type a whole number.")
+
+age = ask_number("Age: ")
+try:
+    print(100 / age)
+except ZeroDivisionError:
+    print("Cannot divide by zero")`,
+stdin:["ten","0"],
+lines:["A reusable safe question.","Keep asking.","Attempt:","Succeeds only for a real number.","If conversion fails,","explain and loop again.","","Use it.","","","",""],
+pred:{code:R`try:
+    print(int("7"))
+except ValueError:
+    print("bad")
+else:
+    print("ok")`,opts:["7","7 then ok","bad"],a:1,why:"No error happened, so else runs too."},
+change:"Make <code>ask_number</code> refuse negative numbers.",
+breakit:"Change ValueError to KeyError and type letters. The crash returns, because the wrong error is being caught.",
+task:"Write safe_divide(a, b) that returns None when b is zero, using try.",
+starter:R`def safe_divide(a, b):
+    pass
+
+`,
+hints:["Which error does dividing by zero raise?","ZeroDivisionError.","Inside try, return a / b. In except, return None.",R`try:
+    x = [1][5]
+except IndexError:
+    x = None`],
+sol:R`def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+
+print(safe_divide(10, 2))
+print(safe_divide(1, 0))`,
+fresh:"Ask for a list position and print the item, coping with letters and with positions that do not exist.",
+mission:"Take your calculator and make it impossible to crash by typing nonsense.",
+quiz:[["int(\"abc\") raises",["TypeError","ValueError","NameError"],1,"Right type of thing, wrong value."],["Why avoid a bare except?",["It is slow","It hides unexpected bugs","It is not allowed"],1,"Catch only what you plan for."]],
+own:"When should a program handle an error, and when should you fix the code instead?"});
+
+L.push({m:7,t:"Reading and writing files",book:"Chapter 10",project:"Save game scores",
+goal:"Keep information after the program closes.",
+explain:R`<p>Variables vanish when a program ends. A <b>file</b> stays. <code>with open(...)</code> opens it and closes it for you.</p>
+<p>Modes: <code>"w"</code> writes and <b>erases</b> the old content, <code>"a"</code> adds to the end, <code>"r"</code> reads.</p>
+<p><b>JSON</b> saves lists and dictionaries as text. On this page files live only while the program runs. On your computer they stay on the disk.</p>`,
+code:R`import json
+
+with open("notes.txt", "w") as f:
+    f.write("first line\n")
+with open("notes.txt", "a") as f:
+    f.write("second line\n")
+with open("notes.txt") as f:
+    for line in f:
+        print(line.strip())
+
+scores = {"Amina": 90}
+with open("scores.json", "w") as f:
+    json.dump(scores, f)
+with open("scores.json") as f:
+    print(json.load(f))`,
+lines:["Tool for saving data.","","Create or overwrite.","Write a line.","Open to add.","Add a line.","Open to read.","One line at a time.","strip removes the newline.","","A dictionary.","","Save it.","","Load it back."],
+pred:{code:R`with open("a.txt", "w") as f:
+    f.write("cat")
+with open("a.txt", "w") as f:
+    f.write("dog")
+with open("a.txt") as f:
+    print(f.read())`,opts:["catdog","dog","cat"],a:1,why:"Mode w erases before writing."},
+change:"Change the second mode in the Predict program to <code>\"a\"</code> and run it.",
+breakit:"Open a file that does not exist, for reading.",
+task:"Load a high score from best.json (use 0 if the file is missing), ask for a new score, and save the larger one.",
+starter:R`import json
+`,stdinSol:["40"],
+hints:["What happens the very first time, before any file exists?","Catch FileNotFoundError and use 0.","try to load; except set best to 0. Ask for a score. Save max(best, score).",R`try:
+    with open("x.txt") as f:
+        text = f.read()
+except FileNotFoundError:
+    text = ""`],
+sol:R`import json
+
+try:
+    with open("best.json") as f:
+        best = json.load(f)
+except FileNotFoundError:
+    best = 0
+
+score = int(input("New score: "))
+best = max(best, score)
+with open("best.json", "w") as f:
+    json.dump(best, f)
+print("Best:", best)`,
+fresh:"Write a diary program that appends one entry and then shows them all.",
+mission:"On your own computer, make your to-do list remember its tasks between runs.",
+quiz:[["Which mode keeps old content and adds more?",["w","a","r"],1,"a is for append."],["What does with do for files?",["Encrypts","Closes the file automatically","Copies it"],1,"Even if an error happens."]],
+own:"Name three things a game might save to a file."});
+
+L.push({m:7,t:"Modules, pip and virtual environments",book:"Chapters 12 and 18 (pip and virtual environments)",
+goal:"Use code other people wrote and keep projects tidy.",
+explain:R`<p>A <b>module</b> is a file of Python code you can <code>import</code>. Python ships with many: <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code>. Your own <code>tools.py</code> is a module too: <code>import tools</code>.</p>
+<p><b>pip</b> installs extra packages from the internet. A <b>virtual environment</b> gives each project its own set, so they do not clash. Type these in a terminal, not inside Python:</p>
+<pre>python -m venv .venv
+source .venv/bin/activate      (Linux and Mac)
+.venv\Scripts\activate         (Windows)
+python -m pip install requests
+python -m pip freeze > requirements.txt</pre>
+<p>Never name your file the same as a module, such as <code>random.py</code>.</p>`,
+code:R`import math
+import random
+from datetime import date
+
+print(math.sqrt(81), round(math.pi, 2))
+print(random.choice(["rock", "paper", "scissors"]))
+new_year = date(2027, 1, 1)
+print((new_year - date.today()).days, "days to 2027")`,
+lines:["Maths tools.","Chance.","Import just one thing from a module.","","Square root, and pi rounded.","Pick one at random.","A date.","Subtract dates to get days."],
+pred:{code:R`import math
+print(math.floor(3.9), math.ceil(3.1))`,opts:["4 3","3 4","3.9 3.1"],a:1,why:"floor rounds down, ceil rounds up."},
+change:"Roll two dice with <code>random.randint(1, 6)</code>.",
+breakit:"Import a module that does not exist and read the error.",
+task:"Make a password generator: 12 random characters from letters and digits.",
+starter:R`import random
+import string
+`,
+hints:["Where could you get all the letters without typing them?","string.ascii_letters and string.digits.","Join the two, then pick 12 times with random.choice and add to a string. For real passwords use the secrets module.",R`word = ""
+for i in range(3):
+    word += random.choice("xyz")`],
+sol:R`import secrets
+import string
+
+alphabet = string.ascii_letters + string.digits
+password = ""
+for i in range(12):
+    password += secrets.choice(alphabet)
+print(password)`,
+fresh:"On your computer, create a virtual environment, install one package and list what is installed.",
+quiz:[["pip is used to",["run programs","install packages","delete files"],1,"It fetches packages."],["Why use a virtual environment?",["Faster code","Each project keeps its own packages","It is required to print"],1,"It prevents clashes."]],
+own:"What is the difference between a module you import and a package you install?"});
+
+L.push({m:8,t:"Classes and objects",book:"Chapter 9",
+goal:"Bundle data and actions together.",
+explain:R`<p>A <b>class</b> is a blueprint, and an <b>object</b> is a thing built from it. One blueprint for "player", many players.</p>
+<p><code>__init__</code> runs when an object is created. <code>self</code> means "this particular object". <b>Attributes</b> are its data and <b>methods</b> are its actions.</p>`,
+code:R`class Player:
+    def __init__(self, name):
+        self.name = name
+        self.health = 100
+
+    def hit(self, damage):
+        self.health = max(0, self.health - damage)
+
+a = Player("Amina")
+b = Player("Okello")
+a.hit(30)
+print(a.name, a.health)
+print(b.name, b.health)`,
+lines:["The blueprint.","Set-up method.","Store the name in this object.","Everyone starts at 100.","","An action.","Never below zero.","","Build one.","Build another.","Only a is hit.","70","100"],
+pred:{code:R`class Counter:
+    def __init__(self):
+        self.n = 0
+    def add(self):
+        self.n += 1
+
+c = Counter()
+c.add()
+c.add()
+print(c.n)`,opts:["0","1","2"],a:2,why:"The object remembers its value between calls."},
+change:"Add a <code>heal</code> method that cannot pass 100.",
+breakit:"Remove <code>self</code> from <code>def hit</code> and call it.",
+task:"Make a BankAccount class with deposit, withdraw (refuse if not enough) and a balance.",
+starter:R`class BankAccount:
+    pass
+`,
+hints:["What must each account remember?","One attribute, balance, and two methods.","__init__ sets balance to 0. deposit adds. withdraw checks first, then subtracts.",R`class Jar:
+    def __init__(self):
+        self.sweets = 0
+    def put(self, n):
+        self.sweets += n`],
+sol:R`class BankAccount:
+    def __init__(self):
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            print("Not enough money")
+        else:
+            self.balance -= amount
+
+acc = BankAccount()
+acc.deposit(5000)
+acc.withdraw(7000)
+acc.withdraw(2000)
+print(acc.balance)`,
+fresh:"Make a Book class with a title, pages read and a progress() method.",
+quiz:[["self refers to",["the class file","the object the method is working on","Python"],1,"Each object has its own data."],["Which method runs at creation?",["__start__","__init__","new"],1,"init is short for initialise."]],
+own:"Give your own example of a class and two objects made from it."});
+
+L.push({m:8,t:"Inheritance and a text adventure",book:"Chapter 9",project:"Text adventure",
+goal:"Build new classes from old ones and combine your skills.",
+explain:R`<p>A <b>child class</b> gets everything from its <b>parent</b> and can add to it or replace parts. <code>super()</code> calls the parent's version.</p>
+<p>Use inheritance when the child truly "is a" kind of the parent: a wizard is a character.</p>`,
+code:R`class Character:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "Hello."
+
+class Wizard(Character):
+    def __init__(self, name, spell):
+        super().__init__(name)
+        self.spell = spell
+    def speak(self):
+        return f"I cast {self.spell}!"
+
+for who in [Character("Guard"), Wizard("Nia", "light")]:
+    print(who.name, "-", who.speak())`,
+lines:["Parent class.","","","","","","Child of Character.","","Let the parent store the name.","Add something new.","Replace speak.","","","Same call, different behaviour.",""],
+pred:{code:R`class A:
+    def hi(self):
+        return "A"
+class B(A):
+    pass
+print(B().hi())`,opts:["A","B","Error"],a:0,why:"B inherits hi from A."},
+change:"Add a Knight class with its own line.",
+breakit:"Remove the super() line and print the wizard's name.",
+task:"Write a two-room adventure. Rooms are a dictionary. The player types a direction until reaching the treasure.",
+starter:R`rooms = {
+    "hall": {"north": "cave"},
+    "cave": {"south": "hall", "east": "treasure"},
+}
+place = "hall"
+`,stdinSol:["north","east"],
+hints:["What must the program remember as the player walks?","The current room name. A loop asks for moves.","While place is not treasure: ask, check the direction is in rooms[place], move or say no.",R`doors = {"left": "kitchen"}
+move = "left"
+if move in doors:
+    print(doors[move])`],
+sol:R`rooms = {
+    "hall": {"north": "cave"},
+    "cave": {"south": "hall", "east": "treasure"},
+}
+place = "hall"
+while place != "treasure":
+    print(f"You are in the {place}. Exits: {', '.join(rooms[place])}")
+    move = input("> ").strip().lower()
+    if move in rooms[place]:
+        place = rooms[place][move]
+    else:
+        print("You cannot go that way.")
+print("You found the treasure!")`,
+fresh:"Add a locked door that needs a key found in another room.",
+mission:"Build your own adventure with at least five rooms, one item, one enemy class and a way to win and lose.",
+quiz:[["class B(A) means",["B inherits from A","A inherits from B","they are equal"],0,"The parent is in brackets."],["super() is used to",["delete the parent","call the parent's methods","make a copy"],1,"Reuse instead of rewriting."]],
+own:"When is inheritance a good idea, and when is it not?"});
+
+L.push({m:9,t:"Finding answers yourself",book:"Appendix C",
+goal:"Learn something new without asking anyone or any AI.",
+explain:R`<p>Professionals do not remember everything. They know how to look it up.</p>
+<ul><li><code>dir(thing)</code> lists what it can do.</li><li><code>help(thing)</code> explains it.</li><li><b>docs.python.org</b> is the official manual. Start with the Tutorial and Library Reference.</li><li>Search the exact error name and message.</li></ul>
+<p>When you read documentation: find the name, what you give it, what it returns, then try it in a tiny program.</p>`,
+code:R`names = [n for n in dir(str) if not n.startswith("_")]
+print(names[:12])
+help(str.replace)
+print("banana".replace("a", "o"))`,
+lines:["All public string methods.","Show the first twelve.","Read how replace works.","Try it."],
+pred:{code:R`print("a,b,c".split(","))`,opts:["abc","['a', 'b', 'c']","('a', 'b', 'c')"],a:1,why:"split returns a list. Run help(str.split) to confirm."},
+change:"Use help() on <code>list.sort</code> and find out how to sort backwards.",
+breakit:"Call a method that does not exist, like <code>\"hi\".shout()</code>.",
+task:"Without any lesson, find a string method that counts how often a letter appears, and use it on \"Mississippi\".",
+starter:R`print(dir(str))
+`,
+hints:["Which command lists what a string can do?","Read the names from dir(str). One sounds like counting.","Call help on that method, then use it on the word with \"s\".",R`help(str.find)
+print("apple".find("p"))`],
+sol:R`help(str.count)
+print("Mississippi".count("s"))`,
+fresh:"Use the datetime module's documentation to print today as 12 December 2026 style.",
+quiz:[["Which lists the methods of a value?",["help()","dir()","list()"],1,"dir lists, help explains."],["The official documentation is at",["docs.python.org","python.free","pip.com"],0,"Bookmark it."]],
+own:"What will you do the next time you are stuck, before asking for help?"});
+
+L.push({m:9,t:"Testing your code",book:"Chapter 11",
+goal:"Prove that your code works, and keep it working.",
+explain:R`<p>A <b>test</b> is code that checks other code. <code>assert condition</code> complains when the condition is False. The built-in <code>unittest</code> module organises many checks.</p>
+<p>Test normal values, edges (zero, empty) and bad input.</p>`,
+code:R`import unittest
+
+def shout(text):
+    return text.upper() + "!"
+
+class ShoutTests(unittest.TestCase):
+    def test_word(self):
+        self.assertEqual(shout("go"), "GO!")
+
+    def test_empty(self):
+        self.assertEqual(shout(""), "!")
+
+unittest.main()`,
+lines:["The testing tool.","","The code to test.","","","A group of tests.","Names start with test_.","Expected result.","","An edge case.","","","Run them all."],
+pred:{code:R`assert 2 + 2 == 4
+assert 2 * 3 == 5, "wrong sum"
+print("end")`,opts:["end","AssertionError: wrong sum","Nothing"],a:1,why:"The second check fails, so the program stops there."},
+change:"Break <code>shout</code> on purpose and read the failure report.",
+breakit:"Rename a test to <code>check_word</code>. Notice it silently stops running.",
+task:"Write largest(numbers) without using max, and three assert tests, including all-negative numbers.",
+starter:R`def largest(numbers):
+    pass
+
+`,
+hints:["What would you remember while reading the list?","The biggest so far. Start with the first item, not 0.","Set best to numbers[0], loop, replace when bigger, return best. Then assert three cases.",R`best = [4, 2][0]
+assert best == 4`],
+sol:R`def largest(numbers):
+    best = numbers[0]
+    for n in numbers:
+        if n > best:
+            best = n
+    return best
+
+assert largest([1, 9, 3]) == 9
+assert largest([-5, -2, -9]) == -2
+assert largest([7]) == 7
+print("All tests passed")`,
+fresh:"Write tests first for is_leap_year(year), then write the function.",
+quiz:[["Why start \"best\" with the first item, not 0?",["It is shorter","All numbers may be negative","0 is not allowed"],1,"0 would wrongly win."],["assert does nothing when the condition is",["True","False","a string"],0,"It only complains on failure."]],
+own:"Which edge cases would you test for a password checker?"});
+
+L.push({m:9,t:"Planning, Git and your capstone",book:"Appendix D",project:"Your capstone",
+goal:"Plan a project, save its history and finish it.",
+explain:R`<p><b>Plan first.</b> Write one sentence about what it does. List the features. Cross out all but the smallest version. List the data you must store and the functions you need. Build one function, test it, then the next.</p>
+<p><b>Git</b> takes snapshots of your project so you can go back. Install it from git-scm.com, then in your project folder:</p>
+<pre>git init
+git add .
+git commit -m "First working version"
+git status
+git log --oneline</pre>
+<p>Set your name once with <code>git config --global user.name "Your Name"</code> and your email with <code>user.email</code>. Add <code>.venv/</code> to a <code>.gitignore</code> file, and never commit passwords.</p>`,
+code:R`# Plan: a savings tracker
+def add(records, amount):
+    records.append(amount)
+
+def total(records):
+    return sum(records)
+
+records = []
+add(records, 5000)
+add(records, 2000)
+print(total(records))`,
+lines:["Say what you are building.","One job: add.","","","One job: total.","","","The data.","Test as you go.","","7000"],
+pred:{code:R`r = [1]
+def add(x):
+    x.append(2)
+add(r)
+print(r)`,opts:["[1]","[1, 2]","[2]"],a:1,why:"The function receives the same list, so changes to it are visible outside."},
+change:"Add a <code>goal</code> and print how much is still needed.",
+breakit:"Call <code>add(records, \"100\")</code> then total it.",
+task:"Write the plan for your capstone as comments: purpose, smallest version, data, functions.",
+starter:R`# Purpose:
+# Smallest version:
+# Data I store:
+# Functions:
+`,
+hints:["Who will use it, and for what one thing?","Pick something you can finish in a week.","One sentence, three features at most, one list or dictionary, three to five function names.",R`# Purpose: quiz my class on times tables
+# Data: score
+# Functions: make_question, check, show_score`],
+sol:R`# Purpose: practise times tables
+# Smallest version: 5 questions and a score
+# Data: score
+# Functions: make_question(), check(answer), main()`,
+fresh:"Commit your project, change something, and use git diff to see the change.",
+mission:"Build your capstone alone, with at least five functions, saved data, error handling, tests and a Git history. Then show it to someone.",
+quiz:[["What is the best first version?",["All features","The smallest one that works","No plan needed"],1,"Finish small, then grow."],["A commit is",["a snapshot of your project","a password","a comment"],0,"You can return to it."]],
+own:"What will your capstone be, and what is its smallest version?"});
+
+
+</script>
+<script>
+const ENGINE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let state = {done:{},code:{},own:{}};
+try { Object.assign(state, JSON.parse(localStorage.getItem("pyown") || "{}")); } catch(e) {}
+const save = () => { try { localStorage.setItem("pyown", JSON.stringify(state)); } catch(e) {} };
+
+/* ---------- running Python ---------- */
+let engine;
+function loadEngine(){
+  if (!engine) engine = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = ENGINE + "pyodide.js";
+    s.onload = () => loadPyodide({indexURL: ENGINE}).then(ok, fail);
+    s.onerror = () => fail(new Error("download failed"));
+    document.head.appendChild(s);
+  }).catch(e => { engine = null; throw e; });
+  return engine;
+}
+const RUNNER = `
+import sys, types, traceback, builtins, js
+def _run(src):
+    steps = 0
+    def guard(frame, event, arg):
+        nonlocal steps
+        if frame.f_code.co_filename != "main.py":
+            return None
+        steps += 1
+        if steps > 300000:
+            raise RuntimeError("Stopped: this ran too long. Is there a loop that never ends?")
+        return guard
+    def ask(prompt=""):
+        print(prompt, end="")
+        reply = js.askUser(str(prompt))
+        if reply is None:
+            raise KeyboardInterrupt
+        print(reply)
+        return str(reply)
+    module = types.ModuleType("__main__")
+    module.input = ask
+    old = sys.modules.get("__main__")
+    sys.modules["__main__"] = module
+    try:
+        code = compile(src, "main.py", "exec")
+        sys.settrace(guard)
+        exec(code, module.__dict__)
+    except SystemExit:
+        pass
+    except BaseException as e:
+        sys.settrace(None)
+        tb = e.__traceback__.tb_next if e.__traceback__ else None
+        traceback.print_exception(type(e), e, tb)
+    finally:
+        sys.settrace(None)
+        sys.modules["__main__"] = old
+`;
+window.askUser = p => window.prompt(p || "Type your answer");
+let running = false;
+async function run(code, out){
+  if (running) return;
+  running = true; out.hidden = false;
+  out.textContent = "Starting Python… (the first time downloads about 10 MB)";
+  try {
+    const py = await loadEngine();
+    let text = "";
+    const sink = {write: b => { text += new TextDecoder().decode(b); if (text.length > 6000) text = "…(earlier output hidden)\n" + text.slice(-4000); return b.length; }};
+    py.setStdout(sink); py.setStderr(sink);
+    py.runPython("import os, shutil\nos.chdir('/')\nshutil.rmtree('/tmp/work', ignore_errors=True)\nos.makedirs('/tmp/work', exist_ok=True)\nos.chdir('/tmp/work')");
+    py.runPython(RUNNER);
+    const f = py.globals.get("_run");
+    try { f(code); py.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()"); }
+    finally { f.destroy(); }
+    out.textContent = text || "(The program ran and printed nothing.)";
+  } catch(e) {
+    console.error(String(e));
+    out.textContent = "Python could not start. Check your internet connection and press Run again.\nYou can also copy the code into Python on your own device.";
+  }
+  running = false;
+}
+
+/* ---------- pieces ---------- */
+function editor(id, code, label){
+  const box = document.createElement("div");
+  const saved = state.code[id];
+  box.innerHTML = `<textarea aria-label="${esc(label)}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <button class="main">Run</button><button>Reset</button><div class="out" role="status" hidden></div>`;
+  const t = box.querySelector("textarea"), [go, reset] = box.querySelectorAll("button"), out = box.querySelector(".out");
+  const size = () => t.rows = Math.min(24, Math.max(4, t.value.split("\n").length + 1));
+  t.value = saved ?? code; size();
+  t.oninput = () => { state.code[id] = t.value; save(); size(); };
+  t.onkeydown = e => {
+    const s = t.selectionStart;
+    if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); t.setRangeText("    ", s, t.selectionEnd, "end"); t.oninput(); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      const line = t.value.slice(0, s).split("\n").pop();
+      let ind = line.match(/^ */)[0]; if (line.trimEnd().endsWith(":")) ind += "    ";
+      t.setRangeText("\n" + ind, s, t.selectionEnd, "end"); t.oninput();
+    }
+    else if (e.key === "Escape") t.blur();
+  };
+  go.onclick = () => run(t.value, out);
+  reset.onclick = () => { t.value = code; delete state.code[id]; save(); size(); out.hidden = true; };
+  return box;
+}
+function question(q, opts, a, why){
+  const box = document.createElement("div");
+  box.innerHTML = `<p><b>${esc(q)}</b></p>` + opts.map(o => `<button class="opt">${esc(o)}</button>`).join("") + `<p role="status"></p>`;
+  const bs = box.querySelectorAll("button"), msg = box.querySelector("p[role]");
+  bs.forEach((b, i) => b.onclick = () => {
+    bs.forEach(x => x.classList.remove("right","wrong"));
+    b.classList.add(i === a ? "right" : "wrong");
+    msg.textContent = i === a ? "Correct. " + why : "Not yet. Think again, or run the code to find out.";
+  });
+  return box;
+}
+function section(title, html){
+  const s = document.createElement("section");
+  s.innerHTML = (title ? `<h3>${title}</h3>` : "") + (html || "");
+  $("#main").appendChild(s);
+  return s;
+}
+
+/* ---------- pages ---------- */
+function lesson(i){
+  const l = L[i], main = $("#main");
+  main.innerHTML = `<h2>${esc(l.t)}</h2><p class="meta">Lesson ${i+1} of ${L.length}. ${esc(MODULES[l.m])}.${l.project ? " Project: " + esc(l.project) + "." : ""} In Python Crash Course: ${esc(l.book)}.</p>`;
+  section("1. Goal", `<p>${l.goal}</p>`);
+  section("2. The idea", l.explain);
+  let s = section("3. Example");
+  s.appendChild(editor(i+"e", l.code, "Example code"));
+  const rows = l.code.split("\n");
+  let k = 0;
+  const table = rows.length === l.lines.length
+    ? rows.map((r, n) => l.lines[n] ? `<tr><td>${n+1}</td><td><code>${esc(r.trim())}</code></td><td>${l.lines[n]}</td></tr>` : "").join("")
+    : rows.filter(r => r.trim()).map(r => { const t = l.lines[k++]; return t ? `<tr><td>${k}</td><td><code>${esc(r.trim())}</code></td><td>${t}</td></tr>` : ""; }).join("");
+  s.insertAdjacentHTML("beforeend", `<details><summary>Explain it line by line</summary><div class="scroll"><table>${table}</table></div></details>`);
+  s = section("4. Predict", `<p>Decide what this prints <b>before</b> you run it.</p><pre>${esc(l.pred.code)}</pre>`);
+  s.appendChild(question("What will happen?", l.pred.opts, l.pred.a, l.pred.why));
+  s.insertAdjacentHTML("beforeend", "<p>Now check by running it:</p>");
+  s.appendChild(editor(i+"p", l.pred.code, "Prediction code"));
+  s = section("5. Type it and change it", `<p>Type this yourself, without copying. Start with the example, then: ${l.change}</p>`);
+  s.appendChild(editor(i+"t", "", "Your practice code"));
+  section("6. Break it on purpose", `<p>${l.breakit}</p><p>Use the boxes above. Say what you think the message means before you fix it.</p>`);
+  s = section("7. Challenge", `<p><b>${esc(l.task)}</b></p><p>Try for at least ten minutes. If stuck, open one hint, then try again.</p>`);
+  s.appendChild(editor(i+"c", l.starter, "Challenge code"));
+  const help = document.createElement("div");
+  help.innerHTML = `<button>Show a hint</button><div></div>`;
+  const btn = help.querySelector("button"), area = help.querySelector("div");
+  const names = ["A question","Which idea to use","Steps in plain English","A similar solved example","One solution"];
+  let level = 0;
+  btn.onclick = () => {
+    const isCode = level >= 3, text = level < 4 ? l.hints[level] : l.sol;
+    area.insertAdjacentHTML("beforeend", `<h4>${names[level]}</h4>` + (isCode ? `<pre>${esc(text)}</pre>` : `<p>${esc(text)}</p>`));
+    if (level === 4) { area.insertAdjacentHTML("beforeend", `<p><b>Now do this one with no help:</b> ${esc(l.fresh)}</p>`); btn.remove(); }
+    else { level++; if (level === 4) btn.textContent = "Show one solution"; }
+  };
+  s.appendChild(help);
+  s = section("8. Check yourself");
+  l.quiz.forEach(q => s.appendChild(question(q[0], q[1], q[2], q[3])));
+  s.insertAdjacentHTML("beforeend", `<p><label for="own"><b>${esc(l.own)}</b></label></p><textarea class="words" id="own" rows="3"></textarea>`);
+  const own = s.querySelector("#own");
+  own.value = state.own[i] || "";
+  own.oninput = () => { state.own[i] = own.value; save(); };
+  if (l.mission) section("No-AI mission", `<p><b>${esc(l.mission)}</b></p><p>Build it alone. You may use only your notes and docs.python.org. When it works, explain it aloud to someone.</p>`);
+  s = section("Finished?", `<p>Mark this lesson only if you solved the challenge and can explain it.</p><button class="main" id="mark"></button><button id="next"></button>`);
+  const mark = s.querySelector("#mark"), next = s.querySelector("#next");
+  const paint = () => mark.textContent = state.done[i] ? "Completed ✓ (undo)" : "I can do this alone";
+  mark.onclick = () => { if (state.done[i]) delete state.done[i]; else state.done[i] = 1; save(); paint(); nav(); };
+  paint();
+  next.textContent = i + 1 < L.length ? "Next lesson" : "Where to go next";
+  next.onclick = () => location.hash = i + 1 < L.length ? "lesson-" + (i+2) : "next-steps";
+}
+
+function page(title, parts){
+  $("#main").innerHTML = `<h2>${title}</h2>`;
+  parts.forEach(p => section(p[0], p[1]));
+}
+const table = rows => `<div class="scroll"><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>`;
+const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
+const PAGES = {
+start: ["Start here", () => {
+  page("Learn Python without paying, and without depending on AI", [
+    ["How this course works", `<p>There are ${L.length} lessons in ${MODULES.length} modules. Each one has the same eight steps: goal, idea, example, predict, type and change, break it, challenge and check.</p><p>You learn by doing. Reading alone is not enough. Aim for one lesson a day and repeat the old challenges now and then.</p>`],
+    ["Three rules", `<ol><li>Type the code yourself.</li><li>Guess the result before you run it.</li><li>When stuck, take the smallest hint and try again.</li></ol>`],
+    ["What you need", `<p>A phone or computer with a modern browser. The <b>Run</b> button downloads Python (about 10 MB) from the internet the first time. Reading the lessons works offline once you have this file. Programs that ask questions open a small box for your answer.</p><p>Your progress and code are saved in this browser only. Use the Progress page to copy a progress card.</p>`]
+  ]);
+  const b = document.createElement("button"); b.className = "main"; b.textContent = "Begin lesson 1";
+  b.onclick = () => location.hash = "lesson-1"; $("#main").appendChild(b);
+}],
+"next-steps": ["Where to go next", () => page("Choose your path", [
+  ["Games", `<p>Install with <code>python -m pip install pygame-ce</code>. Learn the game loop: handle events, update positions, draw, repeat. This runs on your computer, not on this page. In your book: chapters 12 to 14.</p><pre>import pygame
+pygame.init()
+screen = pygame.display.set_mode((600, 400))
+clock = pygame.time.Clock()
+x, running = 0, True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+    x = (x + 4) % 600
+    screen.fill((20, 30, 60))
+    pygame.draw.circle(screen, (255, 207, 63), (x, 200), 25)
+    pygame.display.flip()
+    clock.tick(60)
+pygame.quit()</pre>`],
+  ["Data and charts", `<p><code>pip install matplotlib pandas</code>. Read a CSV file, ask a question, draw a chart. Book chapters 15 and 16.</p>`],
+  ["Web and APIs", `<p>An API lets your program ask another service for information: <code>pip install requests</code>. For websites, start with <b>Flask</b> for small ones or <b>Django</b> for bigger ones. Learn some HTML and CSS too. Book chapters 17 to 20. The book is from 2019, so follow each tool's current official tutorial for installing and putting a site online.</p>`],
+  ["Automation", `<p>Rename many files, tidy spreadsheets, send reports. Start with the <code>pathlib</code> and <code>csv</code> modules. Test on copies of your files.</p>`],
+  ["AI and machine learning", `<p>First be comfortable with everything here, then learn NumPy and pandas, then scikit-learn. Some school maths about averages and graphs helps.</p>`]
+])],
+cheats: ["Cheat sheet", () => page("Cheat sheet", [["", table([
+  ["Show text","<code>print(\"Hi\", name)</code>"],["Ask","<code>x = input(\"? \")</code>"],["Convert","<code>int(x)  float(x)  str(x)</code>"],["Format","<code>f\"{name} is {age}\"</code>"],
+  ["Decide","<code>if a: … elif b: … else: …</code>"],["Count","<code>for i in range(10):</code>"],["Repeat","<code>while condition:</code>"],
+  ["List","<code>a = [1, 2]; a.append(3); a[0]; a[-1]; a[1:3]</code>"],["Dictionary","<code>d = {\"k\": 1}; d[\"k\"]; d.get(\"k\", 0); d.items()</code>"],
+  ["Function","<code>def add(a, b=0): return a + b</code>"],["Errors","<code>try: … except ValueError: …</code>"],["File","<code>with open(\"f.txt\", \"a\") as f: f.write(\"x\")</code>"],
+  ["Class","<code>class Dog:\n def __init__(self, name): self.name = name</code>"],["Help","<code>help(x)  dir(x)  type(x)</code>"]])]])],
+errors: ["Error decoder", () => page("What the error means", [["", table([
+  ["<code>SyntaxError</code>","Python cannot read a line. Check colons, quotes and brackets, here and on the line above."],
+  ["<code>IndentationError</code>","Spaces are wrong. Use four per level."],
+  ["<code>NameError</code>","A name does not exist yet. Check spelling, capitals and quotes."],
+  ["<code>TypeError</code>","Wrong type, such as joining text and a number, or wrong number of arguments."],
+  ["<code>ValueError</code>","Right type, unusable value, such as <code>int(\"ten\")</code>."],
+  ["<code>IndexError</code>","The list position does not exist."],["<code>KeyError</code>","The dictionary has no such key."],
+  ["<code>AttributeError</code>","That object has no such method or attribute."],["<code>ZeroDivisionError</code>","You divided by zero."],
+  ["<code>FileNotFoundError</code>","Wrong file name or folder."],["<code>ModuleNotFoundError</code>","Misspelt name, or the package is not installed in this environment."]])]])],
+resources: ["Free resources", () => page("Free places to keep learning", [["", table([
+  [link("https://docs.python.org/3/tutorial/","Official Python tutorial"),"The language explained by its makers."],
+  [link("https://automatetheboringstuff.com/","Automate the Boring Stuff"),"Al Sweigart's book, free to read online. Practical projects."],
+  [link("https://greenteapress.com/wp/think-python-3rd-edition/","Think Python, 3rd edition"),"Allen Downey's book, free online. Teaches you to think like a programmer."],
+  [link("https://inventwithpython.com/","Invent with Python"),"More free books, including games."],
+  [link("https://thonny.org/","Thonny"),"A free editor made for beginners, with a step-by-step debugger."],
+  [link("https://www.python.org/downloads/","python.org"),"Python itself."]])]])],
+teach: ["Teaching children", () => page("Teaching this to children", [
+  ["Plan a session (60 minutes)", table([["10 min","Show something that runs. Ask what they think makes it work."],["15 min","One idea, with the Predict step done aloud."],["20 min","Pairs type and change the code. One types, one reads. Swap halfway."],["10 min","The challenge."],["5 min","Each child explains one thing they learned."]])],
+  ["Make it playful", `<p>Act out loops and if statements with your bodies. Let one child be the "computer" and follow instructions exactly. Turn examples into game pieces: score, lives, inventory.</p>`],
+  ["When a child is stuck", `<p>Ask what they expected, what happened, and what the last line of the error says. Give one hint and keep your hands off their keyboard.</p>`]
+])],
+progress: ["Progress", () => {
+  const done = L.map((l,i) => i).filter(i => state.done[i]);
+  const nextI = L.findIndex((l,i) => !state.done[i]);
+  const card = `Module / Lesson: ${nextI < 0 ? "All finished" : MODULES[L[nextI].m] + " / " + L[nextI].t}
+Skills I can do alone: ${done.map(i => L[i].t).join("; ") || "none yet"}
+Needs practice:
+Next step: ${nextI < 0 ? "Capstone and a path of my choice" : "Lesson " + (nextI+1)}`;
+  page("Your progress card", [["", `<p>Copy this and keep it somewhere safe. Write in what needs practice.</p><textarea class="words" id="card" rows="7"></textarea><button id="copy">Copy card</button><button id="wipe">Erase saved progress</button>`]]);
+  const t = $("#card"); t.value = card;
+  $("#copy").onclick = e => { t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand("copy")); e.target.textContent = "Copied"; };
+  let sure = false;
+  $("#wipe").onclick = e => { if (!sure) { sure = true; e.target.textContent = "Press again to erase"; return; } state = {done:{},code:{},own:{}}; save(); route(); };
+}]
+};
+
+/* ---------- navigation ---------- */
+function nav(){
+  const here = location.hash.slice(1) || "start";
+  const a = (id, t, cls="") => `<a href="#${id}" class="${cls} ${here===id?"on":""}">${esc(t)}</a>`;
+  let h = a("start", PAGES.start[0]);
+  MODULES.forEach((m, n) => {
+    h += `<h2>${n}. ${m}</h2>` + L.map((l,i) => l.m === n ? a("lesson-"+(i+1), l.t, state.done[i] ? "done" : "") : "").join("");
+  });
+  h += "<h2>Reference</h2>" + Object.keys(PAGES).slice(1).map(k => a(k, PAGES[k][0])).join("");
+  $("#nav").innerHTML = h;
+  const c = Object.keys(state.done).length;
+  $("#count").textContent = `${c}/${L.length} lessons`;
+  $("#bar").value = c / L.length;
+}
+function route(){
+  const id = location.hash.slice(1) || "start";
+  const m = id.match(/^lesson-(\d+)$/);
+  if (m && L[m[1]-1]) lesson(m[1]-1); else (PAGES[id] || PAGES.start)[1]();
+  nav(); $("#nav").classList.remove("open"); window.scrollTo(0,0);
+}
+$("#menu").onclick = () => $("#nav").classList.toggle("open");
+window.addEventListener("hashchange", route);
+route();
+
+</script>
+</body>
+</html>
